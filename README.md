@@ -123,12 +123,12 @@ No permanent PyPI token is needed. See the
 1. Update the version in `pyproject.toml` and `auto_tune_vllm/__init__.py`
    together, update the changelog, and open a PR against `main`.
 2. Wait for **Package CI** to pass, review and merge the PR.
-3. From an up-to-date, clean `main`, create and push the version tag.
-   For the initial version (already `0.1.0`):
+3. From an up-to-date, clean `main`, create and push a new version tag.
+   Replace `X.Y.Z` with the version merged in step 2.
 
    ```bash
-   git tag -a v0.1.0 -m "Release 0.1.0"
-   git push origin v0.1.0
+   git tag -a vX.Y.Z -m "Release X.Y.Z"
+   git push origin vX.Y.Z
    ```
 
 Pushing the tag triggers `publish.yml`. It rejects tags that differ from

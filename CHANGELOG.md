@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 The fork baseline is commit [`3c4264d`](https://github.com/InseeFrLab/auto-tuning-vllm/commit/3c4264d93a594e6ae4b2e919741a455f282c2701) (CI setup, pre-commit, unified workflow).
 
+## 0.1.1
+
+- Prepare the first PyPI release using GitHub Actions and PyPI Trusted Publishing ([#51](https://github.com/InseeFrLab/auto-tuning-vllm/pull/51)).
+- Constrain GuideLLM to the supported `>=0.7.1,<0.8` range and align `requirements.txt` with the package dependencies.
+
 ## 0.1.0
 
 ### Execution
