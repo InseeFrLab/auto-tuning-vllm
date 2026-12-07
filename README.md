@@ -109,33 +109,6 @@ Contributions are welcome. Priority areas:
 2. **Documentation** — Improving guides and examples
 3. **Core stability** — Bug fixes and edge case handling
 
-## Releasing to PyPI
-
-Before the first release, create the GitHub environment `pypi`, restrict it to
-tags matching `v*`, and configure required reviewers where available. On PyPI,
-add a GitHub Trusted Publisher with owner `InseeFrLab`, repository
-`auto-tuning-vllm`, workflow filename `publish.yml` and environment `pypi`.
-For a new project, register a pending publisher for `auto-tune-vllm` in
-[PyPI account publishing](https://pypi.org/manage/account/publishing/).
-No permanent PyPI token is needed. See the
-[official Trusted Publishing guide](https://docs.pypi.org/trusted-publishers/using-a-publisher/).
-
-1. Update the version in `pyproject.toml` and `auto_tune_vllm/__init__.py`
-   together, update the changelog, and open a PR against `main`.
-2. Wait for **Package CI** to pass, review and merge the PR.
-3. From an up-to-date, clean `main`, create and push a new version tag.
-   Replace `X.Y.Z` with the version merged in step 2.
-
-   ```bash
-   git tag -a vX.Y.Z -m "Release X.Y.Z"
-   git push origin vX.Y.Z
-   ```
-
-Pushing the tag triggers `publish.yml`. It rejects tags that differ from
-`v` followed by the exact version in `pyproject.toml`, builds and checks both
-distributions, then publishes through OIDC in the `pypi` environment.
-Approve the deployment if required and check the workflow result on GitHub.
-
 ## Project history
 
 This project originated as a fork of [openshift-psap/auto-tuning-vllm](https://github.com/openshift-psap/auto-tuning-vllm). We are grateful to the original authors for providing the foundation. This fork focuses on simpler single-node deployment (Ray optional), active maintenance, test coverage, and feature expansion for production workloads.
