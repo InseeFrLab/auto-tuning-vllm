@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "auto-tune-vllm"
-version = "0.1.0"
+version = "0.1.1"
 description = "Automatic performance tuning for vLLM serving with Optuna and GuideLLM"
 readme = "README.md"
 license = {file = "LICENSE"}
