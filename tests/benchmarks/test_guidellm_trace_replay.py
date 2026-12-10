@@ -300,6 +300,33 @@ def test_render_prewarm_args_uses_token_stats():
     assert isinstance(data["output_tokens_stdev"], int)
 
 
+@pytest.mark.parametrize(
+    ("config_overrides", "expected_samples"),
+    [({}, 32), ({"samples": 0}, 0), ({"samples": 1000}, 1000)],
+)
+def test_prewarm_command_defaults_samples_and_preserves_overrides(
+    config_overrides, expected_samples
+):
+    config = BenchmarkConfig(
+        benchmark_type="guidellm_trace_replay",
+        model="test-model",
+        dataset=_TRACE_DATASET,
+        prewarm={"duration": 30, "concurrency": 1},
+        **config_overrides,
+    )
+    cmd = GuideLLMTraceReplayBenchmark()._build_prewarm_command(
+        "http://localhost:8000/v1",
+        config,
+        profile_from_dict(config.profile),
+        "/tmp/prewarm.json",
+    )
+
+    assert (
+        cmd[cmd.index("--data-loader") + 1]
+        == f"kind=pytorch,samples={expected_samples}"
+    )
+
+
 def test_run_prewarm_failure_aborts_trial():
     benchmark = GuideLLMTraceReplayBenchmark()
     benchmark._logger = logging.getLogger("test.prewarm.fail")

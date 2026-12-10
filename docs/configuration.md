@@ -424,7 +424,7 @@ When `benchmark.prewarm` is set, auto-tune-vllm:
 
 1. Derives mean/stdev of prompt and output token lengths from the local trace file when possible (using `profile.prompt_tokens_column` and `profile.output_tokens_column`). If the dataset is remote (`hf://`) or cannot be read locally, a warning is logged and `benchmark.prompt_tokens` / `benchmark.output_tokens` (plus optional stdev fields) are used instead.
 2. Launches a concurrent GuideLLM run (`kind=concurrent`) for `duration` seconds with `concurrency` streams.
-3. Uses `kind=synthetic_text` data whose token mean/stdev match those statistics.
+3. Prepares 32 synthetic requests by default using those token statistics.
 4. Discards prewarm results and continues with the normal trace replay run only when prewarm succeeds.
 
 If prewarm fails (non-zero exit, timeout, or cancellation), the trial is marked as failed and trace replay does **not** run.
@@ -442,6 +442,7 @@ benchmark:
 |-------|-------------|
 | `prewarm.duration` | Wall-clock seconds for the prewarm subprocess (`> 0`) |
 | `prewarm.concurrency` | Concurrent streams during prewarm (`> 0`) |
+| `samples` | Number of synthetic requests prepared for prewarm. Defaults to 32. Set `benchmark.samples` to override it. The replay uses `profile.data_samples`. |
 
 Token statistics are derived from the trace file when it is available locally; otherwise defaults from `benchmark.prompt_tokens` / `benchmark.output_tokens` apply.
 
