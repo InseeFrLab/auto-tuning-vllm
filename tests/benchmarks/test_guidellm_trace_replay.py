@@ -302,7 +302,7 @@ def test_render_prewarm_args_uses_token_stats():
 
 @pytest.mark.parametrize(
     ("config_overrides", "expected_samples"),
-    [({}, 32), ({"samples": 0}, 0), ({"samples": 1000}, 1000)],
+    [({}, 50), ({"samples": 0}, 0), ({"samples": 1000}, 1000)],
 )
 def test_prewarm_command_defaults_samples_and_preserves_overrides(
     config_overrides, expected_samples

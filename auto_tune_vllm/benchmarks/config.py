@@ -31,7 +31,7 @@ class BenchmarkConfig:
     # Advanced GuideLLM parameters
     processor: Optional[str] = None  # Processor model, defaults to model if not set
     rate: Optional[float] = None  # Concurrent streams or replay time_scale fallback
-    samples: Optional[int] = None  # Defaults to 32 for prewarm and 1000 otherwise.
+    samples: Optional[int] = None  # Defaults to 50 for prewarm and 1000 otherwise.
 
     # OpenAI endpoint targeted by the benchmark. None => GuideLLM default
     # (/v1/chat/completions); left unset the emitted command is unchanged.
@@ -108,7 +108,7 @@ class BenchmarkConfig:
 
         self._validate_prewarm()
         if self.samples is None:
-            self.samples = 32 if self.prewarm is not None else 1000
+            self.samples = 50 if self.prewarm is not None else 1000
         self._validate_request_format()
         if self.profile is not None:
             from .profiles import profile_from_dict
