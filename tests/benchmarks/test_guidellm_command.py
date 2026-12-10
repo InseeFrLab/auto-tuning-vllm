@@ -41,6 +41,7 @@ def test_command_uses_guidellm_run():
     assert cmd[cmd.index("--output") + 1] == "kind=json,path=/tmp/results.json"
     assert "--metrics" in cmd
     assert cmd[cmd.index("--metrics") + 1] == "kind=generative,sample_size=0"
+    assert cmd[cmd.index("--data-loader") + 1] == "kind=pytorch,samples=1000"
 
 
 def test_warmup_and_cooldown_included_in_profile_when_set():
