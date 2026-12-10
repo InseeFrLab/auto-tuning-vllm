@@ -25,7 +25,7 @@ benchmark:
   # Optional prewarm: heats up vLLM kernels before the real replay run.
   # Uses a short concurrent GuideLLM benchmark on synthetic data whose
   # prompt/output token mean+stdev are auto-derived from the trace file.
-  # samples: 32  # Number of synthetic requests for prewarm (default).
+  # samples: 50  # Number of synthetic requests for prewarm (default).
   # prewarm:
   #   duration: 30
   #   concurrency: 4
