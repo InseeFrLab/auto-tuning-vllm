@@ -270,16 +270,9 @@ def compute_trace_token_stats(
     }
 
 
-def render_prewarm_args(
-    config: BenchmarkConfig,
-    prewarm: dict[str, Any],
-    stats: dict[str, int],
-    results_file: str,
-) -> list[str]:
-    """Build GuideLLM CLI args for a concurrent prewarm run before trace replay."""
-    duration = prewarm["duration"]
-    concurrency = prewarm["concurrency"]
-    data_config: dict[str, Any] = {
+def prewarm_synthetic_data_config(stats: dict[str, int]) -> dict[str, Any]:
+    """Describe the GuideLLM synthetic workload used to warm up vLLM."""
+    return {
         "kind": "synthetic_text",
         "prompt_tokens": stats["prompt_mean"],
         "output_tokens": stats["output_mean"],
@@ -287,6 +280,16 @@ def render_prewarm_args(
         "output_tokens_stdev": stats["output_stdev"],
     }
 
+
+def render_prewarm_args(
+    config: BenchmarkConfig,
+    prewarm: dict[str, Any],
+    data_config: dict[str, Any],
+    results_file: str,
+) -> list[str]:
+    """Build GuideLLM CLI args for a concurrent prewarm run before trace replay."""
+    duration = prewarm["duration"]
+    concurrency = prewarm["concurrency"]
     return [
         "--profile",
         f"kind=concurrent,streams={concurrency}",
