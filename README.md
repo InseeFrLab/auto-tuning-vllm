@@ -46,6 +46,13 @@ pip install -e ".[ray]"
 pip install -e ".[postgresql]"
 ```
 
+To use Transformers 5.15.x, include its version constraint when installing
+from source so pip can select a compatible vLLM release, such as vLLM 0.31.0.
+
+```bash
+pip install -e . "transformers==5.15.*"
+```
+
 ### Basic Usage
 
 ```bash
