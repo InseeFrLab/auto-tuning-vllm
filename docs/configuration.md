@@ -427,6 +427,8 @@ When `benchmark.prewarm` is set, auto-tune-vllm:
 3. Uses `kind=synthetic_text` data whose token mean/stdev match those statistics.
 4. Discards prewarm results and continues with the normal trace replay run only when prewarm succeeds.
 
+For a positive `benchmark.samples`, the first trial saves the generated prompts and their output token counts in the study's `benchmark_results/prewarm_datasets` directory. Trials that share this directory reuse the file when the effective workload and tokenizer configuration match. GuideLLM still sends the prewarm requests to each trial's vLLM server. The first preparation gets its own timeout, equal to the prewarm subprocess timeout. A run with `benchmark.samples: 0` generates requests on demand.
+
 If prewarm fails (non-zero exit, timeout, or cancellation), the trial is marked as failed and trace replay does **not** run.
 
 ```yaml

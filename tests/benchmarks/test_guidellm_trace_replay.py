@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import subprocess
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -14,6 +15,7 @@ from auto_tune_vllm.benchmarks.profiles import (
     ReplayProfile,
     compute_trace_token_stats,
     default_prewarm_token_stats,
+    prewarm_synthetic_data_config,
     profile_from_dict,
     render_prewarm_args,
     render_replay_data_cli,
@@ -286,7 +288,10 @@ def test_render_prewarm_args_uses_token_stats():
         "output_stdev": 30,
     }
     args = render_prewarm_args(
-        config, {"duration": 15, "concurrency": 2}, stats, "/tmp/prewarm.json"
+        config,
+        {"duration": 15, "concurrency": 2},
+        prewarm_synthetic_data_config(stats),
+        "/tmp/prewarm.json",
     )
 
     assert args[args.index("--profile") + 1] == "kind=concurrent,streams=2"
@@ -349,3 +354,75 @@ def test_run_prewarm_timeout_aborts_trial():
         with patch.object(GuideLLMTraceReplayBenchmark, "terminate_benchmark"):
             with pytest.raises(RuntimeError, match="Prewarm did not finish"):
                 benchmark._run_prewarm("http://localhost:8000/v1", config)
+
+
+def test_prewarm_reuses_prepared_dataset_across_trials(tmp_path):
+    config = BenchmarkConfig(
+        benchmark_type="guidellm_trace_replay",
+        model="test-model",
+        dataset=_TRACE_DATASET,
+        samples=1,
+        prewarm={"duration": 200, "concurrency": 1},
+    )
+    model_url = "http://localhost:8000/v1"
+    data_args = []
+    paths_prepared = []
+
+    def launch(cmd, _config, log_path):
+        process = MagicMock()
+        process.wait.return_value = 0
+        if cmd[:2] == ["guidellm", "run"]:
+            data_args.append(json.loads(cmd[cmd.index("--data") + 1]))
+            assert log_path.endswith(".prewarm.log")
+        else:
+            assert cmd[1:3] == ["-m", "auto_tune_vllm.benchmarks._prewarm_dataset"]
+            assert log_path.endswith(".preparation.log")
+            path = Path(cmd[3])
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('{"prompt_0": "test", "output_tokens_count_0": 1}\n')
+            paths_prepared.append(path)
+        return process
+
+    for trial_id in ("trial_0", "trial_1"):
+        benchmark = GuideLLMTraceReplayBenchmark()
+        benchmark.set_trial_context("study", trial_id)
+        benchmark._results_file = str(tmp_path / f"{trial_id}_benchmark_results.json")
+        with patch.object(benchmark, "_launch_subprocess", side_effect=launch):
+            benchmark._run_prewarm(model_url, config)
+
+    assert len(paths_prepared) == 1
+    assert (
+        data_args
+        == [
+            {
+                "kind": "json_file",
+                "path": str(paths_prepared[0]),
+                "load_kwargs": {"split": "train"},
+            }
+        ]
+        * 2
+    )
+
+
+def test_prewarm_with_on_demand_data_uses_synthetic_source(tmp_path):
+    config = BenchmarkConfig(
+        benchmark_type="guidellm_trace_replay",
+        model="test-model",
+        dataset=_TRACE_DATASET,
+        samples=0,
+        prewarm={"duration": 30, "concurrency": 1},
+    )
+    benchmark = GuideLLMTraceReplayBenchmark()
+    benchmark.set_trial_context("study", "trial_0")
+    benchmark._results_file = str(tmp_path / "trial_0_benchmark_results.json")
+    process = MagicMock()
+    process.wait.return_value = 0
+
+    with patch.object(benchmark, "_launch_subprocess", return_value=process) as launch:
+        benchmark._run_prewarm("http://localhost:8000/v1", config)
+
+    launch.assert_called_once()
+    cmd = launch.call_args.args[0]
+    assert cmd[:2] == ["guidellm", "run"]
+    assert json.loads(cmd[cmd.index("--data") + 1])["kind"] == "synthetic_text"
+    assert cmd[cmd.index("--data-loader") + 1] == "kind=pytorch,samples=0"
